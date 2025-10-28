@@ -1,0 +1,49 @@
+
+
+services:
+  # Database Service
+  mariadb:
+    image: mariadb:latest
+    container_name: indian_stock_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: indian_stock_db
+      MYSQL_USER: stockuser
+      MYSQL_PASSWORD: stockpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./data/mariadb:/var/lib/mysql
+    networks:
+      - stock_network
+
+  # Python Application Service
+  stock_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: indian_stock_app
+    restart: always
+    depends_on:
+      - mariadb
+    ports:
+      - "9988:9988"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: stockuser
+      DB_PASSWORD: stockpass
+      DB_NAME: indian_stock_db
+      TZ: Asia/Kolkata
+    networks:
+      - stock_network
+    command: python web_server.py
+
+networks:
+  stock_network:
+    driver: bridge

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+    <script>
+        function fetchStockData() {
+            var symbol = document.getElementById("symbol").value;
+            var period = document.getElementById("period").value;
+            var exchange =  "BSE";
+            var url = "/api/stock/data?symbol=" + encodeURIComponent(symbol) +
+                      "&exchange=" + encodeURIComponent(exchange) +
+                      "&period=" + encodeURIComponent(period);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(function(json) {
+                    var table = '<table border="1"><tr><th>Date</th><th>Open</th><th>Close</th><th>Volume</th></tr>';
+                    if (Array.isArray(json)) {
+                        for (var i = 0; i < json.length; i++) {
+                            var row = json[i];
+                            table += "<tr>";
+                            table += "<td>" + (row.date || "") + "</td>";
+                            table += "<td>" + (row.open || "") + "</td>";
+                            table += "<td>" + (row.close || "") + "</td>";
+                            table += "<td>" + (row.volume || "") + "</td>";
+                            table += "</tr>";
+                        }
+                    } else {
+                        table += "<tr><td colspan='4'>" + (json.error || "No Data") + "</td></tr>";
+                    }
+                    table += "</table>";
+                    document.getElementById("result").innerHTML = table;
+                })
+                .catch(function(error) {
+                    document.getElementById("result").innerHTML = "Error fetching data: " + error;
+                });
+        }
+    </script>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <form onsubmit="fetchStockData(); return false;">
+        Symbol: <input id="symbol" value="RELIANCE">
+        Period: <input id="period" value="1mo">
+        <button type="submit">Get Data</button>
+    </form>
+    <div id="result"></div>
+    <a href="/">Back to dashboard</a>
+</body>
+</html>
